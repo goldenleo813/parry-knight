@@ -99,9 +99,27 @@ namespace ParryKnight
         public Rect ShockwaveBox(Shockwave s) =>
             new Rect(new Vector2(s.x - shockwaveSize.x * 0.5f, Arena.FloorY), shockwaveSize);
 
+        // After the knight falls the Warden stops fighting: no new attacks, swings and shockwaves cancelled.
+        public bool StandingDown { get; private set; }
+        public void StandDown()
+        {
+            StandingDown = true;
+            shockwaves.Clear();
+            chainPending = false;
+            if (State == WardenState.Attack || State == WardenState.Walk) SetState(WardenState.Idle);
+        }
+
         public override void SimTick()
         {
             StateFrame++;
+            if (StandingDown && State != WardenState.Dead)
+            {
+                if (State == WardenState.Attack || State == WardenState.Walk) SetState(WardenState.Idle);
+                shockwaves.Clear();
+                Brake();
+                Integrate(60f, 30f);
+                return;
+            }
             TickPosture();
             TickShockwaves();
 

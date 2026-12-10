@@ -20,27 +20,29 @@ namespace ParryKnight
         [Tooltip("Above this height the knight passes over the Warden instead of being pushed.")]
         public float crossOverHeight = 0.5f;
         [Tooltip("A parry pressed within this many frames after a gold strike hit counts as LATE.")]
-        public int lateWindow = 15;
+        public int lateWindow = 20;
+        [Tooltip("A gold strike that hits within this many frames after a parry press counts as EARLY.")]
+        public int earlyWindow = 45;
 
         public int Frame { get; private set; }
         public int HitstopLeft { get; private set; }
 
         float accumulator;
         int lastParryableHitFrame = -999;
+        int lastParryPressFrame = -999;
 
         void Start()
         {
             boss.Seed(1337 + loop.Attempt);
-            // Timing coaching: tell the player whether a failed parry was early or late.
-            knight.ParryWhiffed += () =>
-            {
-                if (loop.State == RunState.Running && boss.FramesUntilImpact(knight) > 0) feel?.Timing(early: true);
-            };
+            // Timing coaching, decided when a gold strike lands on the knight: a parry pressed shortly
+            // before it was EARLY; one pressed shortly after it is LATE.
             knight.ParryPressed += () =>
             {
+                lastParryPressFrame = Frame;
                 if (loop.State == RunState.Running && Frame - lastParryableHitFrame <= lateWindow)
                 {
                     lastParryableHitFrame = -999;
+                    lastParryPressFrame = -999;   // this press was spent on the strike that already landed
                     feel?.Timing(early: false);
                 }
             };
@@ -75,7 +77,7 @@ namespace ParryKnight
             ResolveKnightAttack();
 
             if (boss.Hp <= 0) loop.Win();
-            else if (knight.Hp <= 0) loop.Lose();
+            else if (knight.Hp <= 0) { loop.Lose(); boss.StandDown(); }
         }
 
         void ResolveBossAttack()
@@ -93,6 +95,7 @@ namespace ParryKnight
             {
                 bool perfect = knight.ParryIsPerfect;
                 knight.OnParrySuccess(perfect, dirToBoss);
+                lastParryPressFrame = -999;
                 boss.OnParried(perfect);
                 loop.Parries++;
                 if (perfect) loop.PerfectParries++;
@@ -102,7 +105,11 @@ namespace ParryKnight
             }
 
             if (knight.Invulnerable) return;
-            if (a.parryable) lastParryableHitFrame = Frame;
+            if (a.parryable && loop.State == RunState.Running)
+            {
+                if (Frame - lastParryPressFrame <= earlyWindow) { feel?.Timing(early: true); lastParryableHitFrame = -999; lastParryPressFrame = -999; }
+                else lastParryableHitFrame = Frame;
+            }
             knight.TakeHit(a.damage, -dirToBoss, a.knockback);
             loop.HitsTaken++;
             HitStop(hurtHitstop);

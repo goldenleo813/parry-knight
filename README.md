@@ -4,7 +4,7 @@ A one-on-one 2D boss duel built around frame-exact parries. Made with Unity 6 (U
 
 ![Parry timing ring](docs/images/08_ring.png)
 
-<!-- Play in the browser: https://<your-itch-name>.itch.io/parry-knight -->
+**▶ [Play in your browser on itch.io](https://goldenleo813.itch.io/parry-knight)**
 
 ## The fight
 
@@ -63,6 +63,9 @@ Assets/
 ```
 
 ## Running it
+
+To just play, use the [itch.io page](https://goldenleo813.itch.io/parry-knight). To open the project:
+
 
 1. Open the project with **Unity 6000.7.0f1** (Unity 6.7).
 2. Open `Assets/Scenes/Arena.unity` and press Play. Click the Game view so it receives keyboard input.

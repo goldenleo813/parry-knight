@@ -17,15 +17,33 @@ namespace ParryKnight
         public int parryHitstop = 9;
         public int perfectParryHitstop = 14;
         public int hurtHitstop = 7;
+        [Tooltip("Above this height the knight passes over the Warden instead of being pushed.")]
+        public float crossOverHeight = 0.5f;
+        [Tooltip("A parry pressed within this many frames after a gold strike hit counts as LATE.")]
+        public int lateWindow = 15;
 
         public int Frame { get; private set; }
         public int HitstopLeft { get; private set; }
 
         float accumulator;
+        int lastParryableHitFrame = -999;
 
         void Start()
         {
             boss.Seed(1337 + loop.Attempt);
+            // Timing coaching: tell the player whether a failed parry was early or late.
+            knight.ParryWhiffed += () =>
+            {
+                if (loop.State == RunState.Running && boss.FramesUntilImpact(knight) > 0) feel?.Timing(early: true);
+            };
+            knight.ParryPressed += () =>
+            {
+                if (loop.State == RunState.Running && Frame - lastParryableHitFrame <= lateWindow)
+                {
+                    lastParryableHitFrame = -999;
+                    feel?.Timing(early: false);
+                }
+            };
         }
 
         void Update()
@@ -84,6 +102,7 @@ namespace ParryKnight
             }
 
             if (knight.Invulnerable) return;
+            if (a.parryable) lastParryableHitFrame = Frame;
             knight.TakeHit(a.damage, -dirToBoss, a.knockback);
             loop.HitsTaken++;
             HitStop(hurtHitstop);
@@ -128,7 +147,9 @@ namespace ParryKnight
             float minDist = knight.halfWidth + boss.halfWidth;
             float dx = knight.Position.x - boss.Position.x;
             if (Mathf.Abs(dx) >= minDist) return;
-            if (knight.Position.y > boss.hurtboxOffset.y + boss.hurtboxSize.y * 0.5f - 0.2f) return;
+            // Airborne, the knight vaults over the Warden; the push only applies on the ground, and on
+            // landing it resolves toward whichever side the knight is on by then.
+            if (knight.Position.y > crossOverHeight) return;
 
             float dir = Mathf.Approximately(dx, 0f) ? -boss.Facing : Mathf.Sign(dx);
             knight.Position.x += dir * (minDist - Mathf.Abs(dx));

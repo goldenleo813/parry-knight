@@ -12,6 +12,13 @@ namespace ParryKnight
         public SpriteRenderer dangerAura;     // red: you can't
         public Transform[] dizzyStars;
         public SpriteRenderer[] shockwaves;   // pooled views of boss.Shockwaves
+        public PlayerKnight knight;
+        [Tooltip("Ring that shrinks onto the blade and closes exactly when a gold strike lands.")]
+        public SpriteRenderer timingRing;
+        public float ringStartScale = 4.5f;
+        public float ringEndScale = 0.9f;
+        [Tooltip("The ring starts closing this many frames before impact.")]
+        public int ringLeadFrames = 30;
 
         [Header("Sword angles (degrees, facing right)")]
         public float restAngle = -35f;
@@ -85,6 +92,7 @@ namespace ParryKnight
                 dizzyStars[i].localRotation = Quaternion.Euler(0f, 0f, t * 200f);
             }
 
+            UpdateTimingRing();
             UpdateShockwaves();
             ApplyColors(1f);
         }
@@ -100,6 +108,25 @@ namespace ParryKnight
             if (telegraph) return Mathf.Lerp(restAngle, raiseAngle, Ease.OutCubic(tele01));
             if (f < a.active) return Mathf.Lerp(raiseAngle, swingEndAngle, Ease.OutCubic((f + 1f) / a.active));
             return Mathf.Lerp(swingEndAngle, restAngle, (float)(f - a.active) / Mathf.Max(1, a.recovery));
+        }
+
+        void UpdateTimingRing()
+        {
+            if (timingRing == null || knight == null) return;
+            int frames = boss.FramesUntilImpact(knight);
+            bool show = frames >= 0 && frames <= ringLeadFrames && knight.State != KnightState.Dead;
+            timingRing.enabled = show;
+            if (!show) return;
+
+            float t = frames / (float)ringLeadFrames;             // 1 -> 0 as the strike arrives
+            float s = Mathf.Lerp(ringEndScale, ringStartScale, t);
+            timingRing.transform.localScale = new Vector3(s, s, 1f);
+            // It sits where the blow will land: between the Warden and the knight, at chest height.
+            float x = Mathf.Lerp(boss.Position.x, knight.Position.x, 0.6f);
+            timingRing.transform.position = new Vector3(x, 1.3f, 0f);
+            // Brightens once a press now would be caught by the parry window.
+            bool inWindow = frames < knight.parryWindow;
+            timingRing.color = inWindow ? Palette.TextLight : Palette.WithAlpha(Palette.Accent, 0.55f + 0.45f * (1f - t));
         }
 
         void UpdateShockwaves()

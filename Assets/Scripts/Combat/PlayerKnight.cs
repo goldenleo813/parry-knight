@@ -30,9 +30,9 @@ namespace ParryKnight
 
         [Header("Parry")]
         [Tooltip("Frames the parry stance catches attacks.")]
-        public int parryWindow = 10;
+        public int parryWindow = 12;
         [Tooltip("The first N frames of the window count as a perfect parry.")]
-        public int perfectWindow = 4;
+        public int perfectWindow = 5;
         [Tooltip("Frames of recovery after a parry that caught nothing.")]
         public int whiffRecovery = 22;
 
@@ -53,6 +53,7 @@ namespace ParryKnight
         public event Action<int> AttackStarted;          // combo index
         public event Action<bool> Parried;               // perfect?
         public event Action ParryWhiffed;
+        public event Action ParryPressed;
         public event Action Hurt;
         public event Action Died;
         public event Action Jumped;
@@ -70,7 +71,7 @@ namespace ParryKnight
         public void PressJump() { jumpBuffer = bufferFrames; jumpHeld = true; }
         public void ReleaseJump() { jumpHeld = false; cutPending = true; }
         public void PressAttack() => attackBuffer = bufferFrames;
-        public void PressParry() => parryBuffer = bufferFrames;
+        public void PressParry() { parryBuffer = bufferFrames; ParryPressed?.Invoke(); }
 
         public override void SimTick()
         {

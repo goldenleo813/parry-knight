@@ -25,7 +25,7 @@ namespace ParryKnight.EditorTools
         const string ScenePath = "Assets/Scenes/Arena.unity";
         const float Outline = 0.07f;
 
-        static Sprite square, circle, soft, sky;
+        static Sprite square, circle, soft, sky, ring;
         static Material spriteMat, particleMat, tmpMat;
 
         [MenuItem("Parry Knight/Rebuild Arena")]
@@ -55,6 +55,12 @@ namespace ParryKnight.EditorTools
                 float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(64, 64)) / 64f;
                 float a = Mathf.Clamp01(1f - d);
                 return new Color(1, 1, 1, a * a);
+            }, FilterMode.Bilinear);
+            ring = MakeSprite("Ring", 128, 128, (x, y) =>
+            {
+                float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(64, 64));
+                float outer = Mathf.Clamp01(63f - d), inner = Mathf.Clamp01(d - 55f);
+                return new Color(1, 1, 1, Mathf.Min(outer, inner));
             }, FilterMode.Bilinear);
             sky = MakeSprite("SkyGradient", 64, 64, (x, y) => Color.Lerp(Palette.SkyBottom, Palette.SkyTop, y / 63f), FilterMode.Bilinear);
 
@@ -415,7 +421,12 @@ namespace ParryKnight.EditorTools
                 waves[i].gameObject.SetActive(false);
             }
 
+            var timingRing = Sprite(parent, "Parry Timing Ring", ring, Palette.Accent, new Vector2(0f, 1.3f), Vector2.one, 48);
+            timingRing.enabled = false;
+
             view.boss = b;
+            view.knight = knight;
+            view.timingRing = timingRing;
             view.visualRoot = root;
             view.body = body;
             view.head = head;
@@ -556,8 +567,8 @@ namespace ParryKnight.EditorTools
             var postFill = Img(postBack.transform, "Fill", Palette.Accent, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(512, 10));
             Fill(postFill);
             Text(hudSafe, "Posture Label", "GUARD", 18, Palette.WithAlpha(Palette.TextLight, 0.7f), new Vector2(0.5f, 1), new Vector2(-335, -122), new Vector2(120, 30), TextAlignmentOptions.Right);
-            var goal = Text(hudSafe, "Goal", "PARRY THE <color=#FFD45A>GOLD</color> STRIKES TO BREAK HIS GUARD  ·  JUMP THE <color=#FF5A4E>RED</color>",
-                            24, Palette.WithAlpha(Palette.TextLight, 0.85f), new Vector2(0.5f, 1), new Vector2(0, -165), new Vector2(1400, 40), TextAlignmentOptions.Center);
+            var goal = Text(hudSafe, "Goal", "PARRY (K) AS THE <color=#FFD45A>GOLD RING</color> CLOSES TO BREAK HIS GUARD  ·  JUMP THE <color=#FF5A4E>RED</color>",
+                            24, Palette.WithAlpha(Palette.TextLight, 0.85f), new Vector2(0.5f, 1), new Vector2(0, -165), new Vector2(1600, 40), TextAlignmentOptions.Center);
             var phase = Text(hudSafe, "Phase Two", "THE WARDEN GROWS FURIOUS", 22, Palette.Danger, new Vector2(0.5f, 1), new Vector2(0, -200), new Vector2(900, 36), TextAlignmentOptions.Center);
             var pauseBtn = Button(hudSafe, "Pause Button", "II", new Vector2(1, 1), new Vector2(-70, -60), new Vector2(76, 76), 34);
 

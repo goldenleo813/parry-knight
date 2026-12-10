@@ -105,6 +105,12 @@ namespace ParryKnight
             Flash(Palette.Danger, 0.25f, 0.12f);
         }
 
+        public void Timing(bool early)
+        {
+            audioDirector.Play(audioDirector.click, 0.9f, 0f);
+            Callout(early ? "EARLY" : "LATE", early ? Palette.KnightCape : Palette.Danger);
+        }
+
         void Shake(float force)
         {
             if (impulse != null) impulse.GenerateImpulseWithForce(force);

@@ -71,6 +71,29 @@ namespace ParryKnight
                                       StateFrame >= TelegraphFrames &&
                                       StateFrame < TelegraphFrames + CurrentAttack.active;
 
+        // Frames until the current gold strike reaches the knight: the parry cue the view draws.
+        // Slash: the first active frame. Lunge: when the travelling hitbox will meet the knight.
+        // -1 when there is no parryable strike coming.
+        public int FramesUntilImpact(PlayerKnight k)
+        {
+            if (State != WardenState.Attack || CurrentAttack == null || !CurrentAttack.parryable || HitThisSwing) return -1;
+            var a = CurrentAttack;
+            int toActive = TelegraphFrames - StateFrame;
+            if (toActive < -a.active) return -1;
+
+            int travel = 0;
+            if (a.lungeSpeed > 0.5f)
+            {
+                float reach = a.hitboxOffset.x + a.hitboxSize.x * 0.5f + k.hurtboxSize.x * 0.5f;
+                float gap = Mathf.Abs(k.Position.x - Position.x) - reach;
+                travel = gap > 0f ? Mathf.CeilToInt(gap / (a.lungeSpeed * Arena.Dt)) : 0;
+                travel = Mathf.Min(travel, a.active);
+            }
+            // Once active, toActive goes negative: only the remaining travel counts.
+            int frames = Mathf.Max(toActive, 0) + travel;
+            return frames >= 0 ? frames : -1;
+        }
+
         public Rect AttackHitbox => Arena.WorldBox(Position, Facing, CurrentAttack.hitboxOffset, CurrentAttack.hitboxSize);
 
         public Rect ShockwaveBox(Shockwave s) =>

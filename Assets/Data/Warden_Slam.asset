@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df1624b4431a44a6eac9eb2f8c882702, type: 3}
+  m_Name: Warden_Slam
+  m_EditorClassIdentifier: Assembly-CSharp::ParryKnight.AttackData
+  startup: 42
+  active: 4
+  recovery: 40
+  cancelFrom: -1
+  hitboxOffset: {x: 1.2, y: 0.6}
+  hitboxSize: {x: 2.2, y: 1.2}
+  damage: 1
+  postureDamage: 0
+  parryable: 0
+  postureOnParry: 0
+  lungeSpeed: 0
+  knockback: 8
+  hitstop: 4

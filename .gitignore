@@ -81,3 +81,8 @@ ExportedObj/
 mono_crash.*
 tmpinst-dir.stamp
 # END unity vcs doctor
+
+# Agent captures and scratch scripts
+Assets/Captures/
+Assets/Captures.meta
+/AgentScripts/

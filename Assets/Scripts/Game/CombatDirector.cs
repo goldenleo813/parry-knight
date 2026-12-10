@@ -67,6 +67,8 @@ namespace ParryKnight
             if (HitstopLeft > 0) { HitstopLeft--; return; }
             Frame++;
 
+            knight.HasAttackTarget = boss.State != WardenState.Dead;
+            knight.AttackTargetX = boss.Position.x;
             knight.SimTick();
             boss.SimTick();
             SeparateBodies();

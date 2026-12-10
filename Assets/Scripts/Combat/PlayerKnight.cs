@@ -54,6 +54,11 @@ namespace ParryKnight
         public event Action<bool> Parried;               // perfect?
         public event Action ParryWhiffed;
         public event Action ParryPressed;
+
+        [Tooltip("When the enemy's centre is closer than this, attacks turn to face him.")]
+        public float attackAssistRange = 1.6f;
+        public bool HasAttackTarget { get; set; }
+        public float AttackTargetX { get; set; }
         public event Action Hurt;
         public event Action Died;
         public event Action Jumped;
@@ -134,6 +139,9 @@ namespace ParryKnight
             SetState(KnightState.Attack);
             HitThisSwing = false;
             if (Mathf.Abs(moveX) > 0.2f) Facing = moveX > 0f ? 1 : -1; // last chance to turn
+            // Standing inside the enemy (e.g. a guard-broken Warden), always swing toward him.
+            if (HasAttackTarget && Mathf.Abs(AttackTargetX - Position.x) < attackAssistRange)
+                Facing = AttackTargetX >= Position.x ? 1 : -1;
             AttackStarted?.Invoke(ComboIndex);
         }
 

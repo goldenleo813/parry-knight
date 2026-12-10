@@ -81,11 +81,18 @@ namespace ParryKnight
             int toActive = TelegraphFrames - StateFrame;
             if (toActive < -a.active) return -1;
 
+            // Only a strike that can actually reach the knight gets a cue: he must be in front of the
+            // Warden and within the swing's reach (plus the lunge's travel, plus a step of slack).
+            float dx = k.Position.x - Position.x;
+            if (Mathf.Abs(dx) > 0.3f && Mathf.Sign(dx) != Facing) return -1;
+            float reach = a.hitboxOffset.x + a.hitboxSize.x * 0.5f + k.hurtboxSize.x * 0.5f;
+            float gap = Mathf.Abs(dx) - reach;
+            float lungeTravel = a.lungeSpeed > 0.5f ? a.lungeSpeed * Arena.Dt * Mathf.Max(0, Mathf.Min(a.active, a.active + toActive)) : 0f;
+            if (gap > lungeTravel + cueSlack) return -1;
+
             int travel = 0;
             if (a.lungeSpeed > 0.5f)
             {
-                float reach = a.hitboxOffset.x + a.hitboxSize.x * 0.5f + k.hurtboxSize.x * 0.5f;
-                float gap = Mathf.Abs(k.Position.x - Position.x) - reach;
                 travel = gap > 0f ? Mathf.CeilToInt(gap / (a.lungeSpeed * Arena.Dt)) : 0;
                 travel = Mathf.Min(travel, a.active);
             }
@@ -100,6 +107,8 @@ namespace ParryKnight
             new Rect(new Vector2(s.x - shockwaveSize.x * 0.5f, Arena.FloorY), shockwaveSize);
 
         // After the knight falls the Warden stops fighting: no new attacks, swings and shockwaves cancelled.
+        [Tooltip("How far out of reach (units) the knight can be and still see the parry cue.")]
+        public float cueSlack = 0.6f;
         public bool StandingDown { get; private set; }
         public void StandDown()
         {
